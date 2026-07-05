@@ -8,6 +8,7 @@ from database import get_db
 from models.user import User, SpotifyToken
 from config import SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REDIRECT_URI, JWT_SECRET_KEY
 from jose import jwt
+import os
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -77,4 +78,6 @@ def callback(code: str, db: Session = Depends(get_db)):
     )
 
     # Redirect to frontend with token
-    return RedirectResponse(f"http://127.0.0.1:5173?token={jwt_token}&spotify_id={user.spotify_id}")
+    # return RedirectResponse(f"http://127.0.0.1:5173?token={jwt_token}&spotify_id={user.spotify_id}")
+    frontend_url = os.getenv("FRONTEND_URL", "http://127.0.0.1:5173")
+    return RedirectResponse(f"{frontend_url}?token={jwt_token}&spotify_id={user.spotify_id}")
